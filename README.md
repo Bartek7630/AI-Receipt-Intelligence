@@ -1,27 +1,60 @@
-# 🧾 AI Receipt Intelligence System
+# AI Receipt Intelligence
 
-[![Python](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-App-FF4B4B.svg)](https://streamlit.io/)
-[![Gemini API](https://img.shields.io/badge/AI-Google%20Gemini%202.5%20Flash-orange.svg)](https://aistudio.google.com/)
+A Streamlit app that turns a photo of a receipt into structured data. Instead of OCR and hand-written rules, it uses a vision-language model (Google Gemini) that reads the whole image and returns JSON.
 
-A modern, end-to-end web application for automatically extracting and structuring data from receipts and accounting documents.
+## What it extracts
 
-## Key Features
+- shop name and tax ID (NIP)
+- transaction date
+- total amount to pay, without bottle deposits
+- the list of products with prices
 
-* **Context-Based Understanding (Zero-Regex):** Instead of searching for keywords, the system "looks" at the image and understands its structure. It handles crumpled, skewed receipts and "scattered" text layouts (e.g. receipts from Polish discount grocery chains) without issues.
-* **Business Data Extraction:** Automatically extracts information critical for accounting:
-  * Store name
-  * Tax ID number (NIP)
-  * Transaction date
-  * Final amount due (excluding deposits and VAT summary lines)
-  * Full, decoded list of purchased items with their prices
-* **Data Standardization:** Automatically formats amounts to a consistent financial standard (two decimal places, period instead of comma).
-* **JSON Export:** Download a clean `.json` file ready for integration with ERP systems or accounting software.
-* **Interactive UI:** Clean, responsive user interface built with Streamlit.
+Amounts are normalised to two decimal places with a dot, and the result can be downloaded as a `.json` file.
 
-## Tech Stack
+```json
+{
+  "sklep": "Example Shop",
+  "nip": "0000000000",
+  "data": "2026-03-31",
+  "suma": "12.50",
+  "waluta": "PLN",
+  "produkty": [{"nazwa": "Bread", "cena": "4.50"}, {"nazwa": "Cheese", "cena": "8.00"}]
+}
+```
 
-* **Language:** Python
-* **Frontend / Framework:** Streamlit
-* **AI / VLM:** Google Generative AI (Model: `gemini-2.5-flash`)
-* **Data Processing:** Pandas, JSON, PIL (Pillow)
+The values above are made up. The keys are in Polish, because the app was built for Polish receipts.
+
+## Tech stack
+
+Python, Streamlit, Google Gen AI SDK (Gemini 3.5 Flash-Lite), pandas, Pillow
+
+## Run it locally
+
+1. Clone the repository and install the packages:
+
+   ```bash
+   git clone https://github.com/Bartek7630/AI-Receipt-Intelligence.git
+   cd AI-Receipt-Intelligence
+   pip install -r requirements.txt
+   ```
+
+2. Create a file `.streamlit/secrets.toml` with your own Gemini API key. Git ignores this file, so the key stays on your computer:
+
+   ```toml
+   GOOGLE_API_KEY = "your-key"
+   ```
+
+3. Start the app:
+
+   ```bash
+   streamlit run app.py
+   ```
+
+## Limitations
+
+- Accuracy has not been measured on a labelled set of receipts. Check the amounts before you use them in accounting.
+- Photos are sent to the Google Gemini API, so do not upload documents that must stay private.
+
+## Author
+
+Bartosz Purc, BSc student of Artificial Intelligence at KUL, Lublin. [GitHub](https://github.com/Bartek7630) · [LinkedIn](https://www.linkedin.com/in/bartosz-purc-524752332)
