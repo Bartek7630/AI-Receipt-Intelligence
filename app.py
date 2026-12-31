@@ -1,15 +1,13 @@
 import streamlit as st
-import google.generativeai as genai
+from google import genai
 from PIL import Image
 import json
 import pandas as pd
 
 st.set_page_config(page_title="Receipt Intelligence System", layout="wide")
 
-API_KEY = st.secrets["GOOGLE_API_KEY"]
-genai.configure(api_key=API_KEY)
-
-model = genai.GenerativeModel('gemini-2.5-flash')
+client = genai.Client(api_key=st.secrets["GOOGLE_API_KEY"])
+MODEL = "gemini-3.5-flash-lite"
 
 st.title("Receipt Intelligence System")
 st.markdown("Automatyczna ekstrakcja danych z dokumentów księgowych przy użyciu modeli wizyjno-językowych.")
@@ -43,9 +41,10 @@ if uploaded_file is not None:
                 }
                 """
                 
-                response = model.generate_content(
-                    [prompt, img],
-                    generation_config={"response_mime_type": "application/json"}
+                response = client.models.generate_content(
+                    model=MODEL,
+                    contents=[prompt, img],
+                    config={"response_mime_type": "application/json"},
                 )
                 
                 surowy_tekst = response.text.strip()
